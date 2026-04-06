@@ -1,0 +1,50 @@
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 80vh;
+}
+
+.login-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 40px;
+  width: 100%;
+  max-width: 420px;
+  border: 1px solid #e0e0e0;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+}
+
+.user-permission-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.user-permission-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #fff;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 14px;
+  padding: 18px 22px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.user-permission-card:hover {
+  border-color: #1a73e8;
+  box-shadow: 0 6px 20px rgba(26,115,232,0.12);
+  transform: translateX(4px);
+}
+
+.user-perm-icon { font-size: 28px; width: 40px; text-align: center; }
+
+.user-perm-title { font-size: 15px; font-weight: 700; color: #111; margin-bottom: 3px; }
+
+.user-perm-desc { font-size: 12px; color: #888; }
+
+.user-perm-arrow { font-size: 18px; color: #1a73e8; margin-left: auto; font-weight: bold; }
