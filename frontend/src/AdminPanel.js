@@ -1,11 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './AdminPanel.css';
 
-const mockUsers = [
-  { name: 'Rahul Mehta', role: 'Manager', email: 'rahul@orders.com', phone: '9876541230', status: 'Active' },
-  { name: 'Anjali Patel', role: 'Sales Executive', email: 'anjali@orders.com', phone: '9123456789', status: 'Active' },
-  { name: 'Suresh Kumar', role: 'Delivery Agent', email: 'suresh@orders.com', phone: '9988001122', status: 'Inactive' },
-];
+
 
 function AdminPanel() {
   const [activeControl, setActiveControl] = useState('');
