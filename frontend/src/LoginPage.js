@@ -1,117 +1,99 @@
 import React, { useState } from 'react';
-import './AdminPanel.css';
 
-function LoginPage() {
+function LoginPage({ onLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState({});
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = async () => {
-    let newErrors = {};
-    if (!email) newErrors.email = 'Email is required';
-    if (!password) newErrors.password = 'Password is required';
-    setErrors(newErrors);
-    if (Object.keys(newErrors).length !== 0) return;
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+
+    if (!email || !password) {
+      setError('Please enter both email and password.');
+      return;
+    }
 
     setLoading(true);
 
-    // Try admin login first
     try {
-      const adminRes = await fetch('http://localhost:5000/api/auth/admin/login', {
+      const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
-      const adminData = await adminRes.json();
-      if (adminRes.ok) {
-        localStorage.setItem('adminToken', adminData.token);
-        localStorage.setItem('adminName', adminData.name);
-        window.location.href = '/admin-dashboard';
-        return;
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.message || 'Invalid email or password.');
+      } else {
+        onLogin(data.user);
       }
     } catch (err) {
-      console.log(err);
+      console.error('Login error:', err);
+      setError('Network error occurred during authentication.');
+    } finally {
+      setLoading(false);
     }
-
-    // Try user login
-    try {
-      const userRes = await fetch('http://localhost:5000/api/auth/user/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
-      });
-      const userData = await userRes.json();
-      if (userRes.ok) {
-        localStorage.setItem('userToken', userData.token);
-        localStorage.setItem('userPermissions', JSON.stringify(userData.permissions));
-        localStorage.setItem('userName', userData.name);
-        localStorage.setItem('userEmail', userData.email || email);
-        window.location.href = '/user-login';
-        return;
-      }
-    } catch (err) {
-      console.log(err);
-    }
-
-    setErrors({ email: 'Invalid email or password' });
-    setLoading(false);
   };
 
   return (
-    <div className="admin-app">
-      <div className="admin-header">
-        <h1 className="admin-title">ORDERS</h1>
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '80vh' }}>
-        <div style={{
-          background: '#fff', borderRadius: '16px', padding: '40px',
-          width: '100%', maxWidth: '420px', border: '1px solid #e0e0e0',
-          boxShadow: '0 8px 32px rgba(0,0,0,0.08)'
-        }}>
-          <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" style={{ marginBottom: '16px' }}>
-              <circle cx="32" cy="32" r="32" fill="#f0f2f5"/>
-              <circle cx="32" cy="24" r="10" fill="#888"/>
-              <ellipse cx="32" cy="50" rx="18" ry="10" fill="#888"/>
-            </svg>
-            <h2 style={{ fontSize: '24px', fontWeight: 'bold', color: '#111', marginBottom: '8px' }}>Login</h2>
-            <p style={{ fontSize: '13px', color: '#888' }}>Enter your credentials to continue</p>
-          </div>
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: '#f5f5f5' }}>
+      <div style={{ padding: '32px', background: '#ffffff', borderRadius: '8px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', width: '100%', maxWidth: '360px' }}>
+        <h2 style={{ marginTop: 0, marginBottom: '20px', textAlign: 'center', color: '#202124' }}>System Login</h2>
 
-          <div className="form-group">
-            <label>Email ID</label>
+        {error && (
+          <div style={{ padding: '10px', backgroundColor: '#fce8e6', color: '#c5221f', borderRadius: '4px', fontSize: '14px', marginBottom: '16px' }}>
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit}>
+          <div style={{ marginBottom: '16px' }}>
+            <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '6px', color: '#3c4043' }}>
+              Email Address
+            </label>
             <input
               type="email"
-              placeholder="Enter your email"
               value={email}
-              onChange={e => setEmail(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && handleLogin()}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="user@example.com"
+              style={{ width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #ccc', boxSizing: 'border-box' }}
             />
-            {errors.email && <span className="error">{errors.email}</span>}
           </div>
 
-          <div className="form-group">
-            <label>Password</label>
+          <div style={{ marginBottom: '24px' }}>
+            <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '6px', color: '#3c4043' }}>
+              Password
+            </label>
             <input
               type="password"
-              placeholder="Enter your password"
               value={password}
-              onChange={e => setPassword(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && handleLogin()}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              style={{ width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #ccc', boxSizing: 'border-box' }}
             />
-            {errors.password && <span className="error">{errors.password}</span>}
           </div>
 
           <button
-            className="admin-btn"
-            style={{ marginTop: '8px' }}
-            onClick={handleLogin}
+            type="submit"
             disabled={loading}
+            style={{
+              width: '100%',
+              padding: '10px',
+              backgroundColor: '#1a73e8',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '4px',
+              fontWeight: '600',
+              cursor: loading ? 'not-allowed' : 'pointer'
+            }}
           >
-            {loading ? 'Logging in...' : 'Login →'}
+            {loading ? 'Authenticating...' : 'Sign In'}
           </button>
-        </div>
+        </form>
       </div>
     </div>
   );

@@ -6,7 +6,16 @@ const { createOrder, verifyPayment } = require('../paymentService');
 router.post('/create-order', async (req, res) => {
   try {
     const { amount, orderId } = req.body;
-    const order = await createOrder(amount, orderId);
+
+    if (!amount || isNaN(amount) || Number(amount) <= 0) {
+      return res.status(400).json({ success: false, message: 'Valid payment amount is required.' });
+    }
+
+    if (!orderId) {
+      return res.status(400).json({ success: false, message: 'Order ID is required.' });
+    }
+
+    const order = await createOrder(Number(amount), orderId);
     res.json({ success: true, order });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -17,7 +26,16 @@ router.post('/create-order', async (req, res) => {
 router.post('/verify', async (req, res) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Missing required Razorpay payment verification details.' 
+      });
+    }
+
     const isValid = verifyPayment(razorpay_order_id, razorpay_payment_id, razorpay_signature);
+    
     if (isValid) {
       res.json({ success: true, message: 'Payment verified successfully' });
     } else {

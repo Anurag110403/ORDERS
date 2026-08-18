@@ -8,11 +8,13 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const authRoutes = require('./routes/authRoutes');
-const orderTransactionRoutes = require('./routes/orderTransactionRoutes');
-const visitorRoutes = require('./routes/visitorRoutes');
-const paymentRoutes = require('./routes/paymentRoutes');
-const productRoutes = require('./routes/productRoutes');
+// Require routes using absolute paths
+const backendDir = __dirname;
+const authRoutes = require(path.join(backendDir, './routes/authRoutes'));
+const orderTransactionRoutes = require(path.join(backendDir, './routes/orderTransactionRoutes'));
+const visitorRoutes = require(path.join(backendDir, './routes/visitorRoutes'));
+const paymentRoutes = require(path.join(backendDir, './routes/paymentRoutes'));
+const productRoutes = require(path.join(backendDir, './routes/productRoutes'));
 
 // API routes MUST come before static files and catch-all routes
 app.use('/api/auth', authRoutes);
@@ -22,15 +24,15 @@ app.use('/api/payments', paymentRoutes);
 app.use('/api/products', productRoutes);
 
 // Serve static files from the React frontend build directory
-const frontendBuildPath = path.join(__dirname, '../frontend/build');
+const frontendBuildPath = process.env.FRONTEND_BUILD_PATH || path.join(__dirname, '../frontend/build');
 app.use(express.static(frontendBuildPath));
 
-// Serve the React app for all non-API routes (enables client-side routing)
-// This must come AFTER all other routes
+// Catch-all route to serve React app for client-side routing
 app.get('*', (req, res) => {
   const indexPath = path.join(frontendBuildPath, 'index.html');
   res.sendFile(indexPath, (err) => {
     if (err) {
+      console.error(`[Catch-all] Error sending file: ${err}`);
       res.status(500).send('Error loading frontend');
     }
   });
@@ -44,10 +46,15 @@ function startExpress() {
   });
 }
 
-// Try to connect to real MongoDB. If unavailable, continue without DB
-// so `dataStore` can use the file-backed fallback.
+// Connect to MongoDB or fall back gracefully
 const mongooseOptions = { serverSelectionTimeoutMS: 5000 };
 async function tryConnectMongo() {
+  if (!process.env.MONGO_URI) {
+    console.warn('MONGO_URI is missing from environment. Using file-backed datastore fallback.');
+    startExpress();
+    return;
+  }
+
   try {
     await mongoose.connect(process.env.MONGO_URI, mongooseOptions);
     console.log('MongoDB Connected (real)');

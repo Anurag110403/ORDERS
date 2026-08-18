@@ -83,6 +83,16 @@ async function updateProduct(id, data) {
   return all[idx];
 }
 
+async function deleteProduct(id) {
+  if (useMongo('Product')) {
+    return models.Product.findByIdAndDelete(id);
+  }
+  const all = readJson(productsFile);
+  const remaining = all.filter(p => String(p._id) !== String(id));
+  writeJson(productsFile, remaining);
+  return remaining.length !== all.length;
+}
+
 async function countProducts() {
   if (useMongo('Product')) return models.Product.countDocuments();
   return readJson(productsFile).length;
@@ -174,7 +184,7 @@ async function clearTransactions() {
 
 async function findUserByEmail(email) {
   if (useMongo('User')) {
-    return models.User.findOne({ email });
+    return models.User.findOne({ email: { $regex: new RegExp(`^${email}$`, 'i') } });
   }
   return readJson(usersFile).find(user => String(user.email).toLowerCase() === String(email).toLowerCase()) || null;
 }
@@ -195,7 +205,7 @@ async function getAllUsers() {
 
 async function findAdminByEmail(email) {
   if (useMongo('Admin')) {
-    return models.Admin.findOne({ email });
+    return models.Admin.findOne({ email: { $regex: new RegExp(`^${email}$`, 'i') } });
   }
   return readJson(adminsFile).find(admin => String(admin.email).toLowerCase() === String(email).toLowerCase()) || null;
 }
@@ -254,7 +264,7 @@ async function updateUserById(id, updates) {
 
 async function updateUserByEmail(email, updates) {
   if (useMongo('User')) {
-    return models.User.findOneAndUpdate({ email }, updates, { new: true });
+    return models.User.findOneAndUpdate({ email: { $regex: new RegExp(`^${email}$`, 'i') } }, updates, { new: true });
   }
   const all = readJson(usersFile);
   const idx = all.findIndex(user => String(user.email).toLowerCase() === String(email).toLowerCase());
@@ -329,6 +339,7 @@ module.exports = {
   getAllProducts,
   createProduct,
   updateProduct,
+  deleteProduct,
   countProducts,
   generateOrderId,
   getAllTransactions,
