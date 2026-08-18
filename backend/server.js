@@ -1,69 +1,75 @@
 const express = require('express');
-const mongoose = require('mongoose');
-const cors = require('cors');
 const path = require('path');
-require('dotenv').config();
+const mongoose = require('mongoose');
 
 const app = express();
-app.use(cors());
+const PORT = process.env.PORT || 5000;
+
+// Middleware
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Require routes using absolute paths
-const backendDir = __dirname;
-const authRoutes = require(path.join(backendDir, './routes/authRoutes'));
-const orderTransactionRoutes = require(path.join(backendDir, './routes/orderTransactionRoutes'));
-const visitorRoutes = require(path.join(backendDir, './routes/visitorRoutes'));
-const paymentRoutes = require(path.join(backendDir, './routes/paymentRoutes'));
-const productRoutes = require(path.join(backendDir, './routes/productRoutes'));
+// Serve static React build files
+app.use(express.static(path.join(__dirname, '../frontend/build')));
 
-// API routes MUST come before static files and catch-all routes
-app.use('/api/auth', authRoutes);
-app.use('/api/transactions', orderTransactionRoutes);
-app.use('/api/visitors', visitorRoutes);
-app.use('/api/payments', paymentRoutes);
-app.use('/api/products', productRoutes);
+// Database Connection
+mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/amazon_transactions', {
+  useNewUrlParser: true,
+  useUnifiedTopology: true,
+})
+.then(() => console.log('MongoDB connected successfully'))
+.catch((err) => console.error('MongoDB connection error:', err));
 
-// Serve static files from the React frontend build directory
-const frontendBuildPath = process.env.FRONTEND_BUILD_PATH || path.join(__dirname, '../frontend/build');
-app.use(express.static(frontendBuildPath));
-
-// Catch-all route to serve React app for client-side routing
-app.get('*', (req, res) => {
-  const indexPath = path.join(frontendBuildPath, 'index.html');
-  res.sendFile(indexPath, (err) => {
-    if (err) {
-      console.error(`[Catch-all] Error sending file: ${err}`);
-      res.status(500).send('Error loading frontend');
-    }
-  });
+// Transaction Schema & Model
+const transactionSchema = new mongoose.Schema({
+  amount: { type: Number, required: true },
+  pincode: { type: String, required: true },
+  aadhar: { type: String, required: true },
+  timestamp: { type: Date, default: Date.now },
 });
 
-// Helper to start Express server
-function startExpress() {
-  const port = process.env.PORT || 5000;
-  app.listen(port, () => {
-    console.log(`Server running on port ${port}`);
-  });
-}
+const Transaction = mongoose.model('Transaction', transactionSchema);
 
-// Connect to MongoDB or fall back gracefully
-const mongooseOptions = { serverSelectionTimeoutMS: 5000 };
-async function tryConnectMongo() {
-  if (!process.env.MONGO_URI) {
-    console.warn('MONGO_URI is missing from environment. Using file-backed datastore fallback.');
-    startExpress();
-    return;
+// API Endpoint with Backend Validation Checks
+app.post('/api/checkout', async (req, res) => {
+  const { amount, pincode, aadhar } = req.body;
+  const errors = {};
+
+  // Verify pincode length (exactly 6 digits)
+  if (!pincode || !/^\d{6}$/.test(pincode.toString().trim())) {
+    errors.pincode = 'Pincode must be exactly 6 digits';
+  }
+
+  // Verify Aadhar length (exactly 12 digits)
+  if (!aadhar || !/^\d{12}$/.test(aadhar.toString().trim())) {
+    errors.aadhar = 'Aadhar number must be exactly 12 digits';
+  }
+
+  // Return errors if validation fails
+  if (Object.keys(errors).length > 0) {
+    return res.status(400).json({ success: false, errors });
   }
 
   try {
-    await mongoose.connect(process.env.MONGO_URI, mongooseOptions);
-    console.log('MongoDB Connected (real)');
-  } catch (err) {
-    console.error('MongoDB connection error:', err && err.message ? err.message : err);
-    console.warn('Proceeding without MongoDB; using file-backed datastore fallback.');
-  } finally {
-    startExpress();
-  }
-}
+    // Save transaction to database log
+    const newTransaction = new Transaction({ amount, pincode, aadhar });
+    await newTransaction.save();
 
-tryConnectMongo();
+    return res.status(200).json({
+      success: true,
+      message: 'Transaction completed successfully',
+      data: newTransaction,
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Server error during transaction' });
+  }
+});
+
+// Catch-all route to serve React app (compatible with path-to-regexp v8+)
+app.get('/*splat', (req, res) => {
+  res.sendFile(path.join(__dirname, '../frontend/build', 'index.html'));
+});
+
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});
