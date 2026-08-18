@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Test User",
+    "phone": "9999999999",
+    "email": "testuser@example.com",
+    "password": "$2b$10$XCkIKDnRUS0ILafP5bMVd.Mx5gVynBaWArGObQI626tT4v5yybVtK",
+    "role": "Sales Executive",
+    "permissions": {
+      "products": true,
+      "orders": true,
+      "shipments": true,
+      "orderStatus": true,
+      "offlineEntry": true,
+      "systemMaintenance": true,
+      "dataCharts": true
+    },
+    "_id": "mq7hg2gwnq0ikqih",
+    "createdAt": "2026-06-10T03:01:57.248Z",
+    "updatedAt": "2026-06-10T03:01:57.355Z",
+    "isLoggedIn": true,
+    "isActive": true,
+    "lastLogin": "2026-06-10T03:01:57.355Z"
+  }
+]

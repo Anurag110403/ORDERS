@@ -1,0 +1,14 @@
+{
+  "name": "orders-app",
+  "version": "1.0.0",
+  "description": "Orders management system",
+  "main": "server.js",
+  "scripts": {
+    "start": "cd backend && npm install && node server.js",
+    "dev": "cd backend && npm run dev"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {}
+}

@@ -8,5 +8,15 @@
     "_id": "mq7e1ztdvktrfq",
     "createdAt": "2026-06-10T01:27:01.777Z",
     "updatedAt": "2026-06-10T01:50:39.870Z"
+  },
+  {
+    "name": "TEST ITEM",
+    "description": "Test created",
+    "price": "1500",
+    "stock": 5,
+    "category": "General",
+    "_id": "mq7hjgpe61ovoio2",
+    "createdAt": "2026-06-10T03:04:35.666Z",
+    "updatedAt": "2026-08-14T08:41:02.566Z"
   }
 ]

@@ -1,0 +1,58 @@
+[
+  {
+    "name": "Customer",
+    "phone": "9123456789",
+    "address": "123 Test Street",
+    "pincode": "560001",
+    "uniqueidType": "Aadhar Card",
+    "uniqueidNumber": "123456789012",
+    "paymentMethod": "UPI",
+    "totalAmount": 2500,
+    "items": [
+      {
+        "name": "MICRODOTS",
+        "price": 2500,
+        "quantity": 1
+      }
+    ],
+    "status": "Pending",
+    "mode": "Online",
+    "enteredBy": "Test User",
+    "transactionId": "2606000002",
+    "orderId": "2606000002",
+    "isCleared": false,
+    "_id": "mq7hg2k7vvndaqt9",
+    "createdAt": "2026-06-10T03:01:57.367Z",
+    "updatedAt": "2026-06-10T03:11:47.735Z"
+  },
+  {
+    "name": "TEST1",
+    "phone": "4567890987",
+    "address": "HYD",
+    "pincode": "567898",
+    "uniqueidType": "Aadhar Card",
+    "uniqueidNumber": "657687909876",
+    "transactionId": "2606000003",
+    "paymentMethod": "netbanking",
+    "totalAmount": 2000,
+    "items": [
+      {
+        "id": "mq7e1ztdvktrfq",
+        "name": "MICRODOTS",
+        "price": 2000,
+        "brand": "General",
+        "description": "Security and authentication.",
+        "image": null,
+        "stock": 10,
+        "quantity": 1
+      }
+    ],
+    "status": "Shipped",
+    "mode": "Online",
+    "orderId": "2606000003",
+    "isCleared": false,
+    "_id": "mq7hue885uofbvj4",
+    "createdAt": "2026-06-10T03:13:05.672Z",
+    "updatedAt": "2026-06-10T03:13:36.654Z"
+  }
+]

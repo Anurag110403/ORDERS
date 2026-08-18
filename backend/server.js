@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const path = require('path');
 require('dotenv').config();
 
 const app = express();
@@ -19,12 +20,18 @@ app.use('/api/visitors', visitorRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/products', productRoutes);
 
+// Serve static files from the React frontend build directory
+const frontendBuildPath = path.join(__dirname, '../frontend/build');
+app.use(express.static(frontendBuildPath));
+
+// Serve the React app for all non-API routes (enables client-side routing)
+app.get('*', (req, res) => {
+  res.sendFile(path.join(frontendBuildPath, 'index.html'));
+});
+
 // Helper to start Express server
 function startExpress() {
   const port = process.env.PORT || 5000;
-  app.get('/', (req, res) => {
-    res.send('Orders API is running');
-  });
   app.listen(port, () => {
     console.log(`Server running on port ${port}`);
   });
