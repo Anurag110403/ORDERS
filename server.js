@@ -1,8 +1,14 @@
 // Root entry point for AWS Elastic Beanstalk
-// Change to backend directory and start the server
+// Delegate to backend server with proper paths
 
 const path = require('path');
-process.chdir(path.join(__dirname, 'backend'));
+const backendDir = path.join(__dirname, 'backend');
 
-// Now load and start the backend server
-require('./server.js');
+// Set environment variable for backend to know where root is
+process.env.ROOT_DIR = __dirname;
+
+// Change to backend directory
+process.chdir(backendDir);
+
+// Load backend server
+require(path.join(backendDir, 'server.js'));
