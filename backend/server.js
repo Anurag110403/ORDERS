@@ -14,6 +14,7 @@ const visitorRoutes = require('./routes/visitorRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const productRoutes = require('./routes/productRoutes');
 
+// API routes MUST come before static files and catch-all routes
 app.use('/api/auth', authRoutes);
 app.use('/api/transactions', orderTransactionRoutes);
 app.use('/api/visitors', visitorRoutes);
@@ -25,8 +26,14 @@ const frontendBuildPath = path.join(__dirname, '../frontend/build');
 app.use(express.static(frontendBuildPath));
 
 // Serve the React app for all non-API routes (enables client-side routing)
+// This must come AFTER all other routes
 app.get('*', (req, res) => {
-  res.sendFile(path.join(frontendBuildPath, 'index.html'));
+  const indexPath = path.join(frontendBuildPath, 'index.html');
+  res.sendFile(indexPath, (err) => {
+    if (err) {
+      res.status(500).send('Error loading frontend');
+    }
+  });
 });
 
 // Helper to start Express server

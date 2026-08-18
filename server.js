@@ -1,18 +1,8 @@
 // Root entry point for AWS Elastic Beanstalk
-// Start the backend server
+// Change to backend directory and start the server
 
-const { spawn } = require('child_process');
 const path = require('path');
+process.chdir(path.join(__dirname, 'backend'));
 
-const backendDir = path.join(__dirname, 'backend');
-const backendProcess = spawn('node', ['server.js'], {
-  cwd: backendDir,
-  stdio: 'inherit',
-  shell: true
-});
-
-// Keep this process running
-process.on('SIGTERM', () => {
-  backendProcess.kill();
-  process.exit(0);
-});
+// Now load and start the backend server
+require('./server.js');
